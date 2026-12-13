@@ -367,6 +367,8 @@
     vAttemptsText: $("vAttemptsText"),
     vAnCount: $("vAnCount"),
     vSyncStatus: $("vSyncStatus"),
+    victoryDuplicateAlert: $("victoryDuplicateAlert"),
+    victoryDuplicateDesc: $("victoryDuplicateDesc"),
     downloadCertBtn: $("downloadCertBtn"),
     gotoBoardBtn: $("gotoBoardBtn"),
     tryAgainBtn: $("tryAgainBtn"),
@@ -1823,29 +1825,65 @@
   }
 
   // =========================================================
-  // 10. 通關慶祝、聲光彩帶與登錄英雄榜
+  // 10. 通關慶祝、先答先贏路線查重、聲光彩帶與登錄英雄榜
   // =========================================================
+  function isUniqueSolutionOnly() {
+    return CFG.UNIQUE_SOLUTION_ONLY !== false;
+  }
+
+  function normalizePlanSummary(summary) {
+    return String(summary || "").replace(/\s+/g, " ").trim();
+  }
+
+  function computeRouteCode(summary) {
+    const norm = normalizePlanSummary(summary);
+    if (!norm) return "—";
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < norm.length; i++) {
+      h ^= norm.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return "R-" + ((h >>> 0) % 65536).toString(16).toUpperCase().padStart(4, "0");
+  }
+
+  function isSameStudent(a, b) {
+    if (!a || !b) return false;
+    const clsA = String(a.className || "").trim();
+    const clsB = String(b.className || "").trim();
+    const seatA = String(a.seat || "").trim().padStart(2, "0");
+    const seatB = String(b.seat || "").trim().padStart(2, "0");
+    const nameA = String(a.name || "").trim();
+    const nameB = String(b.name || "").trim();
+    return clsA === clsB && seatA === seatB && nameA === nameB;
+  }
+
   async function handleVictory(data) {
     const isOptimal = data.trips === OPTIMAL_TRIPS;
     const modeLabel = data.mode === "game" ? "🎮 遊戲版" : "📋 驗證版";
+    const planSummary = data.logs.map((l) => `${l.tripNo}:${l.ridersText}(${l.cargoText})`).join(" | ");
+    const routeCode = computeRouteCode(planSummary);
 
-    SoundFX.playVictory();
-    launchConfetti();
+    data.planSummary = planSummary;
+    data.routeCode = routeCode;
+    data.duplicateOwner = null;
+
+    el.victoryDuplicateAlert.classList.add("hidden");
+    el.victoryDuplicateDesc.textContent = "";
 
     el.victoryMedal.textContent = isOptimal ? "🏆" : "🎉";
     el.victoryTitle.textContent = isOptimal
       ? "滿分通關！找到最佳最少趟數解法！"
       : "合法通關！全員與書箱安全抵達 3F！";
     el.victorySubtitle.textContent = isOptimal
-      ? `太厲害了！你在【${modeLabel}】只用 ${data.trips} 趟就完美破解無障礙電梯謎題！`
-      : `你在【${modeLabel}】以 ${data.trips} 趟合法完成搬運！要不要再挑戰更少趟數？`;
+      ? `太厲害了！你在【${modeLabel}】只用 ${data.trips} 趟就完美破解無障礙電梯謎題！（路線碼 ${routeCode}）`
+      : `你在【${modeLabel}】以 ${data.trips} 趟合法完成搬運！（路線碼 ${routeCode}）`;
 
     el.vStudentName.textContent = `${modeLabel}｜${data.student.className} 班 ${data.student.seat} 號 ${data.student.name}`;
     el.vTotalTrips.textContent = `${data.trips} 趟`;
     el.vGradeText.textContent = isOptimal ? "🌟 滿分（最佳策略）" : "✅ 基本分（合法通關）";
     el.vAttemptsText.textContent = data.mode === "game" ? `第 ${data.attempts} 局通關` : `第 ${data.attempts} 次驗證通關`;
     el.vAnCount.textContent = String(data.anRides);
-    el.vSyncStatus.textContent = "⏳ 正在登錄通關英雄榜...";
+    el.vSyncStatus.textContent = "⏳ 正在比對先答先贏路線並登錄英雄榜...";
 
     el.victoryModal.classList.remove("hidden");
 
@@ -1860,17 +1898,44 @@
       grade: isOptimal ? "滿分" : "基本分",
       timestamp: data.timestamp,
       timeStr: data.timeStr,
-      planSummary: data.logs.map((l) => `${l.tripNo}:${l.ridersText}(${l.cargoText})`).join(" | ")
+      planSummary,
+      routeCode
     };
 
     const syncResult = await saveScoreToLeaderboard(record);
-    if (syncResult.cloud) {
-      el.vSyncStatus.textContent = "☁️ 已同步登錄至全班通關英雄榜！";
+
+    if (syncResult.duplicate) {
+      SoundFX.playError();
+      const owner = syncResult.owner || {};
+      const ownerText = `${owner.className || ""} 班 ${String(owner.seat || "").padStart(2, "0")} 號 ${owner.name || "其他同學"}`;
+      const ownerTime = owner.timeStr ? `於 ${owner.timeStr} ` : "";
+
+      data.duplicateOwner = owner;
+      el.victoryMedal.textContent = "⚠️";
+      el.victoryTitle.textContent = "解法合法，但此路線已被搶先登錄！";
+      el.victorySubtitle.textContent = `你的搬運步驟完全符合規則，但依「先答先贏」機制，本次無法進入通關英雄榜。`;
+      el.vSyncStatus.textContent = `🚫 路線 ${routeCode} 重複，未登錄英雄榜`;
+      el.victoryDuplicateDesc.textContent =
+        `這條搬運路線（代碼 ${routeCode}）已由【${ownerText}】${ownerTime}搶先完成並登錄英雄榜！本題 9 趟共有 86 種不同合法路線，請挑戰找出另一條獨一無二的路線吧！`;
+      el.victoryDuplicateAlert.classList.remove("hidden");
+    } else if (syncResult.alreadyOwned) {
+      SoundFX.playVictory();
+      launchConfetti();
+      el.vSyncStatus.textContent = `✅ 您本人先前已用路線 ${routeCode} 登錄英雄榜（保留最佳紀錄）`;
+    } else if (syncResult.cloud) {
+      SoundFX.playVictory();
+      launchConfetti();
+      el.vSyncStatus.textContent = `☁️ 獨家路線（${routeCode}）已搶先登錄全班英雄榜！`;
     } else if (syncResult.cloudError) {
+      SoundFX.playVictory();
+      launchConfetti();
       el.vSyncStatus.textContent = "⚠️ 雲端暫時無法連線，已先存於本機英雄榜";
     } else {
-      el.vSyncStatus.textContent = "✅ 已登錄至本機通關英雄榜！";
+      SoundFX.playVictory();
+      launchConfetti();
+      el.vSyncStatus.textContent = `✅ 獨家路線（${routeCode}）已搶先登錄本機英雄榜！`;
     }
+
     if (data.mode === "verify") updateVerifyBarStats();
   }
 
@@ -1932,22 +1997,51 @@
     return Number(candidate.timestamp) < Number(existing.timestamp);
   }
 
+  function normalizeRecord(raw) {
+    const planSummary = normalizePlanSummary(raw.planSummary || "");
+    return {
+      mode: raw.mode === "game" || raw.mode === "遊戲版" ? "game" : "verify",
+      className: String(raw.className || "").trim(),
+      seat: String(raw.seat || "").trim().padStart(2, "0"),
+      name: String(raw.name || "").trim(),
+      trips: Number(raw.trips),
+      attempts: Number(raw.attempts || 1),
+      anRides: Number(raw.anRides || 1),
+      grade: raw.grade || (Number(raw.trips) === OPTIMAL_TRIPS ? "滿分" : "基本分"),
+      timestamp: Number(raw.timestamp || Date.now()),
+      timeStr: raw.timeStr || formatDateTime(new Date(Number(raw.timestamp || Date.now()))),
+      planSummary,
+      routeCode: raw.routeCode || computeRouteCode(planSummary)
+    };
+  }
+
   function mergeAndRankRecords(records) {
+    const normalized = records
+      .filter((raw) => raw && raw.name && raw.trips)
+      .map(normalizeRecord);
+
+    // 依完成時間由早到晚排序，落實「先答先贏」路線歸屬權
+    normalized.sort((a, b) => a.timestamp - b.timestamp);
+
+    const routeOwnerMap = new Map();
+    const eligible = [];
+
+    normalized.forEach((rec) => {
+      if (isUniqueSolutionOnly() && rec.planSummary) {
+        const owner = routeOwnerMap.get(rec.planSummary);
+        if (owner && !isSameStudent(owner, rec)) {
+          // 已被其他同學搶先完成相同路線 -> 不納入英雄榜
+          return;
+        }
+        if (!owner) {
+          routeOwnerMap.set(rec.planSummary, rec);
+        }
+      }
+      eligible.push(rec);
+    });
+
     const bestMap = new Map();
-    records.forEach((raw) => {
-      if (!raw || !raw.name || !raw.trips) return;
-      const rec = {
-        mode: raw.mode === "game" || raw.mode === "遊戲版" ? "game" : "verify",
-        className: String(raw.className || "").trim(),
-        seat: String(raw.seat || "").trim().padStart(2, "0"),
-        name: String(raw.name || "").trim(),
-        trips: Number(raw.trips),
-        attempts: Number(raw.attempts || 1),
-        anRides: Number(raw.anRides || 1),
-        grade: raw.grade || (Number(raw.trips) === OPTIMAL_TRIPS ? "滿分" : "基本分"),
-        timestamp: Number(raw.timestamp || Date.now()),
-        timeStr: raw.timeStr || formatDateTime(new Date(Number(raw.timestamp || Date.now())))
-      };
+    eligible.forEach((rec) => {
       const key = makeRecordKey(rec);
       const prev = bestMap.get(key);
       if (!prev || isBetterRecord(rec, prev)) bestMap.set(key, rec);
@@ -1958,6 +2052,16 @@
       if (a.attempts !== b.attempts) return a.attempts - b.attempts;
       return a.timestamp - b.timestamp;
     });
+  }
+
+  function findRouteOwner(records, planSummary) {
+    const target = normalizePlanSummary(planSummary);
+    if (!target) return null;
+    const matched = records
+      .filter((r) => r && normalizePlanSummary(r.planSummary) === target)
+      .map(normalizeRecord)
+      .sort((a, b) => a.timestamp - b.timestamp);
+    return matched.length > 0 ? matched[0] : null;
   }
 
   function readLocalBoard() {
@@ -1973,6 +2077,16 @@
     localStorage.setItem(STORAGE_KEYS.BOARD, JSON.stringify(records));
   }
 
+  async function fetchCloudRecordsRaw() {
+    const url = CFG.GOOGLE_SHEET_API_URL.trim();
+    const sep = url.includes("?") ? "&" : "?";
+    const resp = await fetch(`${url}${sep}action=list&t=${Date.now()}`);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const json = await resp.json();
+    if (!json || !Array.isArray(json.records)) throw new Error("格式錯誤");
+    return json.records;
+  }
+
   async function loadLeaderboard(showSpinner = false) {
     if (showSpinner) {
       el.refreshBoardBtn.disabled = true;
@@ -1983,16 +2097,8 @@
 
     if (isCloudEnabled()) {
       try {
-        const url = CFG.GOOGLE_SHEET_API_URL.trim();
-        const sep = url.includes("?") ? "&" : "?";
-        const resp = await fetch(`${url}${sep}action=list&t=${Date.now()}`);
-        if (resp.ok) {
-          const json = await resp.json();
-          if (json && Array.isArray(json.records)) {
-            combined = json.records;
-            writeLocalBoard(combined);
-          }
-        }
+        combined = await fetchCloudRecordsRaw();
+        writeLocalBoard(combined);
       } catch (err) {
         console.warn("讀取雲端英雄榜失敗，暫時顯示本機資料：", err);
       }
@@ -2011,15 +2117,33 @@
   }
 
   async function saveScoreToLeaderboard(record) {
-    const local = readLocalBoard();
-    local.push(record);
-    const merged = mergeAndRankRecords(local);
-    writeLocalBoard(merged);
-    leaderboardCache = merged;
-    el.navBoardCount.textContent = String(leaderboardCache.length);
-    rebuildClassFilterOptions();
-    renderLeaderboard();
+    // 1. 先取得目前最新名單（有雲端先拉雲端，避免時間差漏檢）
+    let currentPool = readLocalBoard();
+    if (isCloudEnabled()) {
+      try {
+        currentPool = await fetchCloudRecordsRaw();
+        writeLocalBoard(currentPool);
+      } catch (err) {
+        console.warn("送出前讀取最新雲端英雄榜失敗，改以快取比對：", err);
+      }
+    }
 
+    // 2. 前端「先答先贏」路線唯一性檢查
+    if (isUniqueSolutionOnly() && record.planSummary) {
+      const owner = findRouteOwner(currentPool, record.planSummary);
+      if (owner) {
+        leaderboardCache = mergeAndRankRecords(currentPool);
+        el.navBoardCount.textContent = String(leaderboardCache.length);
+        rebuildClassFilterOptions();
+        renderLeaderboard();
+        if (!isSameStudent(owner, record)) {
+          return { duplicate: true, owner, cloud: false, cloudError: false };
+        }
+        return { alreadyOwned: true, owner, cloud: isCloudEnabled(), cloudError: false };
+      }
+    }
+
+    // 3. 若已啟用雲端試算表，先送後端（後端 LockService 原子檢查防併發撞線）
     if (isCloudEnabled()) {
       try {
         const resp = await fetch(CFG.GOOGLE_SHEET_API_URL.trim(), {
@@ -2028,15 +2152,53 @@
           body: JSON.stringify(record)
         });
         if (resp.ok) {
+          let json = null;
+          try {
+            json = await resp.json();
+          } catch (_) {
+            json = null;
+          }
+          if (json && json.status === "duplicate") {
+            await loadLeaderboard();
+            return { duplicate: true, owner: json.owner || {}, cloud: true, cloudError: false };
+          }
+          if (json && json.status === "already_owned") {
+            await loadLeaderboard();
+            return { alreadyOwned: true, owner: json.owner || record, cloud: true, cloudError: false };
+          }
           await loadLeaderboard();
           return { cloud: true, cloudError: false };
         }
+        // HTTP 失敗時先存本機
+        currentPool.push(record);
+        const mergedFallback = mergeAndRankRecords(currentPool);
+        writeLocalBoard(mergedFallback);
+        leaderboardCache = mergedFallback;
+        el.navBoardCount.textContent = String(leaderboardCache.length);
+        rebuildClassFilterOptions();
+        renderLeaderboard();
         return { cloud: false, cloudError: true };
       } catch (err) {
         console.warn("寫入雲端英雄榜失敗：", err);
+        currentPool.push(record);
+        const mergedFallback = mergeAndRankRecords(currentPool);
+        writeLocalBoard(mergedFallback);
+        leaderboardCache = mergedFallback;
+        el.navBoardCount.textContent = String(leaderboardCache.length);
+        rebuildClassFilterOptions();
+        renderLeaderboard();
         return { cloud: false, cloudError: true };
       }
     }
+
+    // 4. 單機模式寫入本機
+    currentPool.push(record);
+    const mergedLocal = mergeAndRankRecords(currentPool);
+    writeLocalBoard(mergedLocal);
+    leaderboardCache = mergedLocal;
+    el.navBoardCount.textContent = String(leaderboardCache.length);
+    rebuildClassFilterOptions();
+    renderLeaderboard();
     return { cloud: false, cloudError: false };
   }
 
@@ -2091,7 +2253,7 @@
     if (list.length === 0) {
       el.leaderboardBody.innerHTML = `
         <tr>
-          <td colspan="9" class="empty-cell">目前尚無符合條件的通關紀錄，快成為第一位通關英雄吧！</td>
+          <td colspan="10" class="empty-cell">目前尚無符合條件的通關紀錄，快成為第一位通關英雄吧！</td>
         </tr>
       `;
       return;
@@ -2117,6 +2279,7 @@
             <td>${escapeHtml(r.seat)}</td>
             <td><strong>${escapeHtml(r.name)}</strong></td>
             <td><strong>${r.trips} 趟</strong></td>
+            <td><span class="route-code-pill">${escapeHtml(r.routeCode || "—")}</span></td>
             <td>${gradeHtml}</td>
             <td>第 ${r.attempts} 次</td>
             <td>${escapeHtml(r.timeStr)}</td>
@@ -2131,7 +2294,7 @@
       alert("目前英雄榜尚無通關資料可匯出。");
       return;
     }
-    const headers = ["名次", "模式", "班級", "座號", "姓名", "總趟數", "評級", "嘗試次數", "通關時間"];
+    const headers = ["名次", "模式", "班級", "座號", "姓名", "總趟數", "獨家路線碼", "評級", "嘗試次數", "通關時間"];
     const rows = leaderboardCache.map((r, i) => [
       i + 1,
       r.mode === "game" ? "遊戲版" : "驗證版",
@@ -2139,6 +2302,7 @@
       r.seat,
       r.name,
       r.trips,
+      r.routeCode || "—",
       r.trips === OPTIMAL_TRIPS ? "滿分" : "基本分",
       r.attempts,
       r.timeStr
@@ -2199,16 +2363,21 @@
     ctx.save();
     ctx.translate(width - 170, 90);
     ctx.rotate(-0.08);
-    ctx.fillStyle = isOptimal ? "#fff4cc" : "#e3f8ec";
-    ctx.strokeStyle = isOptimal ? "#d98218" : "#2a8a55";
+    const isDup = Boolean(d.duplicateOwner);
+    ctx.fillStyle = isDup ? "#fdecec" : isOptimal ? "#fff4cc" : "#e3f8ec";
+    ctx.strokeStyle = isDup ? "#c93b3b" : isOptimal ? "#d98218" : "#2a8a55";
     ctx.lineWidth = 4;
-    roundRect(ctx, -108, -32, 216, 64, 12);
+    roundRect(ctx, -118, -32, 236, 64, 12);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = isOptimal ? "#b35800" : "#1c6b40";
-    ctx.font = "900 24px 'Noto Sans TC', 'Microsoft JhengHei', sans-serif";
+    ctx.fillStyle = isDup ? "#9e1f1f" : isOptimal ? "#b35800" : "#1c6b40";
+    ctx.font = "900 22px 'Noto Sans TC', 'Microsoft JhengHei', sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(isOptimal ? "★ 滿分通關 9 趟 ★" : `✓ 合法通關 ${d.trips} 趟`, 0, 9);
+    ctx.fillText(
+      isDup ? "⚠ 路線重複(未上榜)" : isOptimal ? "★ 滿分通關 9 趟 ★" : `✓ 合法通關 ${d.trips} 趟`,
+      0,
+      9
+    );
     ctx.restore();
 
     ctx.fillStyle = "#ffffff";

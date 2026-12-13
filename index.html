@@ -542,7 +542,9 @@
         <div class="board-header">
           <div>
             <h2>🏆 通關英雄榜</h2>
-            <p class="card-sub">排序規則：總趟數最少優先 → 嘗試／重來次數最少優先 → 通關時間較早優先（每位同學各模式保留最佳成績）</p>
+            <p class="card-sub">
+              <strong>先答先贏機制</strong>：每條搬運路線僅第一位完成者可登錄英雄榜（與他人結果相同者無法上榜，須找出不同路線！）；排序依總趟數最少 → 嘗試次數最少 → 通關時間較早。
+            </p>
           </div>
           <div class="board-status-wrap">
             <span class="sync-pill" id="syncModeBadge">💻 單機模式</span>
@@ -585,6 +587,7 @@
                 <th>座號</th>
                 <th>姓名</th>
                 <th>總趟數</th>
+                <th>獨家路線碼</th>
                 <th>評級</th>
                 <th>嘗試次數</th>
                 <th>通關時間</th>
@@ -592,7 +595,7 @@
             </thead>
             <tbody id="leaderboardBody">
               <tr>
-                <td colspan="9" class="empty-cell">目前尚無通關紀錄，快成為第一位通關英雄吧！</td>
+                <td colspan="10" class="empty-cell">目前尚無通關紀錄，快成為第一位通關英雄吧！</td>
               </tr>
             </tbody>
           </table>
@@ -717,7 +720,13 @@
         <div class="check-item">✅ 小碧未曾單獨搭乘</div>
         <div class="check-item">✅ 阿權與小明未曾單獨同層</div>
         <div class="check-item">✅ 推車與書箱運載合規</div>
-        <div class="check-item" id="vSyncStatus">⏳ 正在登錄通關英雄榜...</div>
+        <div class="check-item" id="vSyncStatus">⏳ 正在檢核路線唯一性並登錄英雄榜...</div>
+      </div>
+
+      <!-- 路線重複警告盒（先答先贏攔截時顯示） -->
+      <div class="duplicate-alert hidden" id="victoryDuplicateAlert" role="alert">
+        <div class="dup-title">🚫 先答先贏：此搬運路線已被搶先登錄，無法進入英雄榜！</div>
+        <p id="victoryDuplicateDesc"></p>
       </div>
 
       <div class="victory-actions">

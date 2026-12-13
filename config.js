@@ -43,8 +43,13 @@ window.GAME_CONFIG = {
   PASSWORD_HINT_GAME: "本模式為無紙本直接挑戰！請向老師領取本節課「遊戲版」浮動密碼即可開始！",
 
   // =========================================================
-  // 3. 通關英雄榜 — Google 試算表串接網址（選填）
+  // 3. 通關英雄榜與「先答先贏」防抄襲設定
   // =========================================================
+  // true = 開啟「先答先贏」機制：若該搬運路線已被其他同學搶先完成，
+  //        後續交出相同路線的同學將無法登錄英雄榜（須找出不同路線！）
+  // false = 關閉檢查，相同路線皆可上榜
+  UNIQUE_SOLUTION_ONLY: true,
+
   // 留空 "" 時：自動使用「單機版英雄榜」（存在本台電腦瀏覽器中）
   // 填入 Google Apps Script 部署後的網址時：自動升級為全班跨裝置即時雲端英雄榜！
   GOOGLE_SHEET_API_URL: "https://script.google.com/macros/s/AKfycbysYOQnaGSVDalCdtTgOTm1Kaux6a1GUkx1dp6GpAG0CpomZ9zSON7vsRWDVEKBErY-/exec",

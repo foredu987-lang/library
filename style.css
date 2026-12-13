@@ -2268,3 +2268,39 @@ html, body {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ---------- 先答先贏・路線重複提示與獨家路線碼 ---------- */
+.duplicate-alert {
+  background: #fff1f0;
+  border: 2px solid var(--danger);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  color: #8f1d1d;
+}
+
+.duplicate-alert .dup-title {
+  font-weight: 900;
+  font-size: 0.94rem;
+  margin-bottom: 4px;
+}
+
+.duplicate-alert p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.route-code-pill {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: #edf3f8;
+  border: 1px solid #c3d5e5;
+  color: var(--navy);
+  letter-spacing: 0.04em;
+}
