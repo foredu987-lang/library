@@ -47,7 +47,7 @@ window.GAME_CONFIG = {
   // =========================================================
   // 留空 "" 時：自動使用「單機版英雄榜」（存在本台電腦瀏覽器中）
   // 填入 Google Apps Script 部署後的網址時：自動升級為全班跨裝置即時雲端英雄榜！
-  GOOGLE_SHEET_API_URL: "",
+  GOOGLE_SHEET_API_URL: "https://script.google.com/macros/s/AKfycbysYOQnaGSVDalCdtTgOTm1Kaux6a1GUkx1dp6GpAG0CpomZ9zSON7vsRWDVEKBErY-/exec",
 
   // =========================================================
   // 4. 學校與活動標題（也會印在學生匯出的過關成績單上）
