@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>圖書館搬書大作戰｜飛沙國中 數學邏輯探究</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部原圖橫幅 -->
+    <header class="hero-header">
+      <div class="banner-wrap">
+        <img src="assets/banner.jpg" alt="飛沙國中 數學邏輯探究：圖書館搬書大作戰" class="banner-img" />
+      </div>
+      <nav class="main-nav" aria-label="主導覽">
+        <button class="nav-btn active" data-tab="home" id="tabBtnHome">
+          <span class="nav-icon">🏠</span> 首頁選模式
+        </button>
+        <button class="nav-btn" data-tab="leaderboard" id="tabBtnLeaderboard">
+          <span class="nav-icon">🏆</span> 通關英雄榜
+          <span class="nav-badge" id="navBoardCount">0</span>
+        </button>
+        <button class="nav-btn" data-tab="rules" id="tabBtnRules">
+          <span class="nav-icon">📖</span> 題目與規則
+        </button>
+        <button type="button" class="nav-btn sound-toggle-btn" id="soundToggleBtn" title="切換聲光音效開關">
+          <span id="soundToggleIcon">🔊</span> <span id="soundToggleText">音效開</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- =========================================================
+         分頁 0：首頁（雙模式入口 ＋ 密碼閘門 ＋ 驗證版 / 遊戲版）
+         ========================================================= -->
+    <main class="tab-panel active" id="panelHome">
+      <!-- 0A. 首頁雙模式選擇畫面 -->
+      <section class="home-hub" id="homeHub">
+        <div class="home-intro-card">
+          <div class="home-intro-img-wrap">
+            <img src="assets/scene_full.jpg" alt="飛沙國中圖書館搬書大作戰情境" class="home-intro-img" />
+          </div>
+          <div class="home-intro-text">
+            <div class="gate-badge">飛沙國中 數學邏輯探究互動系統</div>
+            <h2>選擇今天的挑戰模式</h2>
+            <p>
+              阿霞、小碧、安安、小明、阿權五位同學要將<strong>手推車</strong>與 <strong>A、B 兩箱新書</strong>從 <strong>1F 穿堂</strong>運到 <strong>3F 圖書館</strong>。
+              請依老師課堂指示選擇入口，並輸入本節課<strong>浮動密碼</strong>開始挑戰！
+            </p>
+            <div class="home-quick-facts">
+              <span>⚖️ 限重 120 kg</span>
+              <span>👥 每趟 1～2 人</span>
+              <span>😵 安安最多 2 次</span>
+              <span>👧 小碧不單獨搭</span>
+              <span>⚡ 阿權小明不單獨同層</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mode-cards-grid">
+          <!-- 入口 1：驗證版 -->
+          <article class="mode-card mode-verify">
+            <div class="mode-card-ribbon">紙本先推演 → 網頁一次驗證</div>
+            <div class="mode-card-icon">📋</div>
+            <h3>驗證版（紙本驗證模式）</h3>
+            <p class="mode-card-desc">
+              先用紙本學習單完成推演，將完整搬運計畫以<strong>拖拉卡片</strong>一次排好，按下驗證鈕由無障礙電梯依序演出檢核！
+            </p>
+            <ul class="mode-features">
+              <li>拖拉排定完整第 1～N 趟搬運計畫</li>
+              <li>一鍵動畫模擬，精準抓出違規趟次</li>
+              <li>無解答提示，防亂猜、記錄驗證次數</li>
+              <li>通關下載成績單 PNG 並登錄英雄榜</li>
+            </ul>
+            <button type="button" class="btn btn-verify btn-lg btn-block" id="chooseVerifyBtn">
+              🔐 進入驗證版（需輸入浮動密碼）
+            </button>
+          </article>
+
+          <!-- 入口 2：遊戲版 -->
+          <article class="mode-card mode-play">
+            <div class="mode-card-ribbon play-ribbon">無紙本輔助 × 聲光互動挑戰</div>
+            <div class="mode-card-icon">🎮</div>
+            <h3>遊戲版（即時互動挑戰）</h3>
+            <p class="mode-card-desc">
+              沒有紙本輔助！直接<strong>點擊或拖拉</strong>同學與貨物進電梯，親自按下按鈕控制電梯升降，搭配<strong>聲光特效</strong>找出最佳解！
+            </p>
+            <ul class="mode-features">
+              <li>即時點擊／拖曳登梯、電梯門開關動畫</li>
+              <li>搭載叮咚音效、滿載閃光與違規紅燈警報</li>
+              <li>支援悔棋上一步與重新挑戰，盡情推演</li>
+              <li>通關一樣可下載成績單並登錄英雄榜</li>
+            </ul>
+            <button type="button" class="btn btn-play btn-lg btn-block" id="chooseGameBtn">
+              🎮 進入遊戲版（需輸入浮動密碼）
+            </button>
+          </article>
+        </div>
+      </section>
+
+      <!-- 0B. 課堂登入與浮動密碼驗證閘門 -->
+      <section class="gate-card hidden" id="loginGate">
+        <div class="gate-topbar">
+          <button type="button" class="btn btn-ghost btn-sm" id="backToHomeFromGateBtn">← 返回首頁選擇模式</button>
+          <span class="selected-mode-pill" id="gateModePill">📋 驗證版（紙本驗證模式）</span>
+        </div>
+
+        <div class="gate-grid">
+          <div class="gate-visual">
+            <img src="assets/scene_building.jpg" alt="3F 圖書館與 1F 穿堂無障礙電梯" class="gate-scene-img" />
+            <div class="teacher-bubble">
+              <img src="assets/teacher.jpg" alt="老師提醒" class="teacher-avatar" />
+              <div class="bubble-text">
+                <strong>老師小提醒</strong>
+                <p id="passwordHintText">請先完成紙本狀態轉移表，舉手給老師確認後領取本節課浮動密碼！</p>
+              </div>
+            </div>
+          </div>
+
+          <form class="gate-form" id="loginForm" novalidate>
+            <div class="gate-badge" id="gateModeBadge">紙本推演 → 網頁動畫驗證</div>
+            <h2 id="gateTitle">進入「驗證版」— 填寫基本資料</h2>
+            <p class="gate-desc">請輸入班級、座號、姓名與老師公布的本時段浮動密碼，通關後可下載成績單並自動登上「通關英雄榜」。</p>
+
+            <div class="form-row-3">
+              <div class="field">
+                <label for="inputClass">班級 <span class="req">*</span></label>
+                <input id="inputClass" list="classPresetList" type="text" placeholder="例：701" maxlength="12" required autocomplete="off" />
+                <datalist id="classPresetList"></datalist>
+              </div>
+              <div class="field">
+                <label for="inputSeat">座號 <span class="req">*</span></label>
+                <input id="inputSeat" type="text" inputmode="numeric" placeholder="例：12" maxlength="4" required autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="inputName">姓名 <span class="req">*</span></label>
+                <input id="inputName" type="text" placeholder="請輸入姓名" maxlength="12" required autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="field" id="passwordFieldWrap">
+              <label for="inputPassword">
+                本節課浮動密碼 <span class="req">*</span>
+                <span class="pw-rotate-note" id="pwRotateNote">（隨時間自動更換）</span>
+              </label>
+              <div class="password-input-wrap">
+                <input id="inputPassword" type="password" inputmode="numeric" placeholder="請輸入老師公布的 4 位數浮動密碼" maxlength="32" autocomplete="off" />
+                <button type="button" class="toggle-pw-btn" id="togglePwBtn" title="顯示或隱藏密碼">👁️</button>
+              </div>
+            </div>
+
+            <div class="form-error" id="loginError" role="alert"></div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block" id="enterGameBtn">
+              🔓 驗證密碼並開始挑戰
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           0C. 模式一：驗證版（批次拖拉排程 → 一鍵動畫驗證）
+           ========================================================= -->
+      <section class="workspace hidden" id="verifyWorkspace">
+        <div class="student-bar">
+          <div class="student-meta">
+            <span class="mode-chip chip-verify">📋 驗證版</span>
+            <span class="student-pill">👤 <strong id="displayStudentInfo">701 班 01 號 王小明</strong></span>
+            <span class="attempt-pill">🧪 已驗證次數：<strong id="displayAttempts">0</strong> 次</span>
+            <span class="best-pill hidden" id="displayBestBadge">🌟 最佳紀錄：<strong id="displayBestTrips">--</strong> 趟</span>
+          </div>
+          <div class="student-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="backHomeFromVerifyBtn">🏠 回首頁</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="switchStudentBtn">切換學生</button>
+          </div>
+        </div>
+
+        <div class="workspace-grid">
+          <!-- 左側：互動無障礙電梯模擬動畫舞台 -->
+          <div class="stage-column">
+            <div class="card stage-card">
+              <div class="card-head">
+                <div>
+                  <h3>🏢 無障礙電梯模擬實況</h3>
+                  <p class="card-sub">按下右側「開始驗證」後，將依序播放您的搬運計畫</p>
+                </div>
+                <div class="sim-step-badge" id="simStepBadge">待機中（初始狀態）</div>
+              </div>
+
+              <div class="telemetry-row">
+                <div class="meter-box">
+                  <div class="meter-label">
+                    <span>⚖️ 本趟電梯載重</span>
+                    <strong id="meterWeightText">0 / 120 kg</strong>
+                  </div>
+                  <div class="meter-track">
+                    <div class="meter-fill" id="meterWeightFill" style="width: 0%"></div>
+                  </div>
+                </div>
+                <div class="meter-box meter-an">
+                  <div class="meter-label">
+                    <span>😵 安安累計搭乘</span>
+                    <strong id="meterAnText">0 / 2 次</strong>
+                  </div>
+                  <div class="an-dots" id="anDots">
+                    <span class="an-dot"></span>
+                    <span class="an-dot"></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="building-stage" id="buildingStage">
+                <div class="floor-zone floor-3f" id="zoneFloor3">
+                  <div class="floor-header">
+                    <span class="floor-tag tag-3f">3F 圖書館（目標）</span>
+                    <span class="floor-count" id="floor3Count">0 人 / 0 貨物</span>
+                  </div>
+                  <div class="token-tray" id="trayFloor3"></div>
+                </div>
+
+                <div class="elevator-shaft">
+                  <div class="shaft-bg">
+                    <img src="assets/scene_building.jpg" alt="" class="shaft-ref-img" aria-hidden="true" />
+                    <div class="shaft-rail"></div>
+                    <div class="shaft-floor-marker top">3F</div>
+                    <div class="shaft-floor-marker bottom">1F</div>
+                  </div>
+                  <div class="elevator-cabin at-1f" id="elevatorCabin">
+                    <div class="cabin-top">
+                      <span class="cabin-sign">無障礙電梯</span>
+                      <span class="cabin-dir" id="cabinDirBadge">停在 1F</span>
+                    </div>
+                    <div class="cabin-interior" id="trayElevator">
+                      <span class="cabin-empty-hint">電梯空廂</span>
+                    </div>
+                    <div class="cabin-footer">
+                      <span id="cabinWeightTag">0 kg</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="floor-zone floor-1f" id="zoneFloor1">
+                  <div class="floor-header">
+                    <span class="floor-tag tag-1f">1F 穿堂（起點）</span>
+                    <span class="floor-count" id="floor1Count">5 人 / 3 貨物</span>
+                  </div>
+                  <div class="token-tray" id="trayFloor1"></div>
+                </div>
+              </div>
+
+              <div class="sim-banner info" id="simMessageBox" role="status">
+                請先在右側拖拉排定您紙本推演完成的搬運計畫（第 1 趟起），再按「開始動畫驗證搬運計畫」。
+              </div>
+            </div>
+
+            <div class="card log-card">
+              <div class="card-head">
+                <div>
+                  <h3>📋 樓層狀態轉移紀錄表</h3>
+                  <p class="card-sub">驗證時將自動填入每趟載重、安安次數與樓層狀態</p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm hidden" id="openResultModalBtn">
+                  🎉 查看通關證書 / 下載成績單
+                </button>
+              </div>
+              <div class="table-scroll">
+                <table class="state-table" id="stateLogTable">
+                  <thead>
+                    <tr>
+                      <th>趟次</th>
+                      <th>方向</th>
+                      <th>電梯內人員</th>
+                      <th>隨行貨物</th>
+                      <th>總重</th>
+                      <th>安安</th>
+                      <th>1樓狀態</th>
+                      <th>3樓狀態</th>
+                    </tr>
+                  </thead>
+                  <tbody id="stateLogBody">
+                    <tr class="row-init">
+                      <td>初始</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>0 次</td>
+                      <td>霞、碧、安、明、權<br/><small>(推車、A箱、B箱)</small></td>
+                      <td>（空）</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側：拖拉式批次搬運計畫器 -->
+          <div class="planner-column">
+            <div class="card planner-card">
+              <div class="card-head">
+                <div>
+                  <h3>🖐️ 拖拉排定搬運計畫</h3>
+                  <p class="card-sub">將上方同學與貨物卡片「拖拉」進下方各趟電梯槽（不提供提示）</p>
+                </div>
+                <div class="speed-control">
+                  <label for="simSpeedSelect">速度</label>
+                  <select id="simSpeedSelect">
+                    <option value="normal" selected>正常</option>
+                    <option value="fast">快速</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="drag-palette" id="dragPalette" aria-label="拖曳角色與貨物卡片區">
+                <div class="palette-section">
+                  <span class="palette-label">👥 同學</span>
+                  <div class="palette-items" id="palettePeople"></div>
+                </div>
+                <div class="palette-section">
+                  <span class="palette-label">📦 貨物</span>
+                  <div class="palette-items" id="paletteCargo"></div>
+                </div>
+                <div class="palette-tip">
+                  💡 拖拉卡片放入下方趟次（或點選趟次後點卡片快速加入；點已放入卡片可移出）
+                </div>
+              </div>
+
+              <div class="trip-list" id="tripList"></div>
+
+              <div class="planner-row-tools">
+                <button type="button" class="btn btn-outline btn-sm" id="addTripBtn">＋ 新增一趟</button>
+                <button type="button" class="btn btn-outline btn-sm" id="removeTripBtn">－ 刪除最後一趟</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="clearPlanBtn">🗑️ 清空計畫</button>
+              </div>
+
+              <div class="planner-submit-bar">
+                <button type="button" class="btn btn-primary btn-lg btn-block" id="runVerifyBtn">
+                  🚀 開始動畫驗證搬運計畫
+                </button>
+                <button type="button" class="btn btn-danger btn-lg btn-block hidden" id="stopVerifyBtn">
+                  ⏹️ 停止模擬
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           0D. 模式二：遊戲版（無紙本互動挑戰 ＋ 聲光特效）
+           ========================================================= -->
+      <section class="workspace hidden" id="playWorkspace">
+        <div class="student-bar play-bar">
+          <div class="student-meta">
+            <span class="mode-chip chip-play">🎮 遊戲版</span>
+            <span class="student-pill">👤 <strong id="playStudentInfo">701 班 01 號 王小明</strong></span>
+            <span class="attempt-pill">🚶 目前趟數：<strong id="playTripCount">0</strong> 趟</span>
+            <span class="attempt-pill">🔄 重來次數：<strong id="playResetCount">1</strong> 次</span>
+          </div>
+          <div class="student-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="playUndoBtn" disabled>↩️ 上一步</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="playRestartBtn">🔄 重新開始</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="backHomeFromPlayBtn">🏠 回首頁</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="playSwitchStudentBtn">切換學生</button>
+          </div>
+        </div>
+
+        <div class="play-layout">
+          <!-- 主互動聲光電梯舞台 -->
+          <div class="card play-stage-card" id="playStageCard">
+            <div class="card-head">
+              <div>
+                <h3>⚡ 互動無障礙電梯挑戰（聲光版）</h3>
+                <p class="card-sub">直接<strong>點擊或拖拉</strong>目前樓層的同學與貨物進入電梯，再按下發光啟動按鈕！（無解答提示）</p>
+              </div>
+              <div class="play-led-panel" id="playLedPanel">
+                <span class="led-dot" id="playLedDot"></span>
+                <span id="playLedText">1F 待命中</span>
+              </div>
+            </div>
+
+            <!-- 即時聲光儀表板 -->
+            <div class="telemetry-row play-telemetry">
+              <div class="meter-box">
+                <div class="meter-label">
+                  <span>⚖️ 電梯內載重</span>
+                  <strong id="playWeightText">0 / 120 kg</strong>
+                </div>
+                <div class="meter-track">
+                  <div class="meter-fill" id="playWeightFill" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="meter-box meter-an">
+                <div class="meter-label">
+                  <span>😵 安安累計搭乘</span>
+                  <strong id="playAnText">0 / 2 次</strong>
+                </div>
+                <div class="an-dots" id="playAnDots">
+                  <span class="an-dot"></span>
+                  <span class="an-dot"></span>
+                </div>
+              </div>
+              <div class="meter-box meter-steps">
+                <div class="meter-label">
+                  <span>🎯 已完成趟數</span>
+                  <strong id="playStepsText">0 趟</strong>
+                </div>
+                <div class="steps-sub">目標：全員＋貨物安全抵達 3F</div>
+              </div>
+            </div>
+
+            <!-- 互動大樓舞台（3F + 聲光電梯井 + 1F） -->
+            <div class="building-stage play-building-stage" id="playBuildingStage">
+              <div class="alarm-overlay" id="playAlarmOverlay" aria-hidden="true"></div>
+              <div class="sparkle-overlay" id="playSparkleOverlay" aria-hidden="true"></div>
+
+              <!-- 3F 圖書館 -->
+              <div class="floor-zone floor-3f interactive-floor" id="playZoneFloor3" data-floor="3">
+                <div class="floor-header">
+                  <span class="floor-tag tag-3f">3F 圖書館（目標）</span>
+                  <span class="floor-action-hint" id="playHint3F">等待電梯抵達...</span>
+                  <span class="floor-count" id="playFloor3Count">0 人 / 0 貨物</span>
+                </div>
+                <div class="token-tray interactive-tray" id="playTrayFloor3"></div>
+              </div>
+
+              <!-- 聲光電梯井道 ＋ 啟動主控按鈕 -->
+              <div class="play-shaft-row">
+                <div class="elevator-shaft play-shaft" id="playShaft">
+                  <div class="shaft-bg">
+                    <img src="assets/scene_building.jpg" alt="" class="shaft-ref-img" aria-hidden="true" />
+                    <div class="shaft-light-beam" id="playLightBeam"></div>
+                    <div class="shaft-rail"></div>
+                    <div class="shaft-floor-marker top">3F</div>
+                    <div class="shaft-floor-marker bottom">1F</div>
+                  </div>
+
+                  <div class="elevator-cabin play-cabin at-1f" id="playElevatorCabin">
+                    <div class="cabin-doors" id="playCabinDoors">
+                      <div class="door-leaf left"></div>
+                      <div class="door-leaf right"></div>
+                    </div>
+                    <div class="cabin-top">
+                      <span class="cabin-sign">✨ 無障礙電梯</span>
+                      <span class="cabin-dir" id="playCabinDirBadge">停在 1F</span>
+                    </div>
+                    <div class="cabin-interior play-cabin-interior" id="playTrayElevator">
+                      <span class="cabin-empty-hint">點擊或拖拉角色進電梯</span>
+                    </div>
+                    <div class="cabin-footer">
+                      <span id="playCabinWeightTag">0 / 120 kg</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 電梯主控面板 -->
+                <div class="play-control-panel">
+                  <div class="floor-indicator-screen">
+                    <div class="screen-label">目前樓層</div>
+                    <div class="screen-floor" id="playScreenFloor">1F</div>
+                    <div class="screen-arrow" id="playScreenArrow">▲ 準備前往 3F</div>
+                  </div>
+                  <button type="button" class="btn btn-launch" id="playGoBtn">
+                    <span class="launch-icon">🚀</span>
+                    <span id="playGoBtnText">關門啟動前往 3F ▲</span>
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm btn-block" id="playUnloadBtn">
+                    ⬇️ 全部退出電梯
+                  </button>
+                </div>
+              </div>
+
+              <!-- 1F 穿堂 -->
+              <div class="floor-zone floor-1f interactive-floor active-floor" id="playZoneFloor1" data-floor="1">
+                <div class="floor-header">
+                  <span class="floor-tag tag-1f">1F 穿堂（起點）</span>
+                  <span class="floor-action-hint" id="playHint1F">👆 點擊或拖拉卡片進電梯</span>
+                  <span class="floor-count" id="playFloor1Count">5 人 / 3 貨物</span>
+                </div>
+                <div class="token-tray interactive-tray" id="playTrayFloor1"></div>
+              </div>
+            </div>
+
+            <!-- 即時回饋橫幅 -->
+            <div class="sim-banner info" id="playMessageBox" role="status">
+              👆 電梯目前停在 1F 穿堂！請點選（或拖拉）1～2 位同學與貨物進電梯，再按「關門啟動前往 3F」。
+            </div>
+          </div>
+
+          <!-- 右側／下方：遊戲版即時狀態轉移紀錄表 -->
+          <div class="card play-log-card">
+            <div class="card-head">
+              <div>
+                <h3>📋 挑戰歷程紀錄表</h3>
+                <p class="card-sub">每趟合法移動自動紀錄，通關後可下載成績單</p>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm hidden" id="playOpenResultModalBtn">
+                🎉 下載成績單
+              </button>
+            </div>
+            <div class="table-scroll">
+              <table class="state-table">
+                <thead>
+                  <tr>
+                    <th>趟次</th>
+                    <th>方向</th>
+                    <th>人員</th>
+                    <th>貨物</th>
+                    <th>總重</th>
+                    <th>安安</th>
+                    <th>1樓狀態</th>
+                    <th>3樓狀態</th>
+                  </tr>
+                </thead>
+                <tbody id="playLogBody">
+                  <tr class="row-init">
+                    <td>初始</td>
+                    <td>—</td>
+                    <td>—</td>
+                    <td>—</td>
+                    <td>—</td>
+                    <td>0 次</td>
+                    <td>霞、碧、安、明、權<br/><small>(推車、A箱、B箱)</small></td>
+                    <td>（空）</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =========================================================
+         分頁 2：通關英雄榜（支援雙模式篩選）
+         ========================================================= -->
+    <main class="tab-panel" id="panelLeaderboard">
+      <section class="card board-card">
+        <div class="board-header">
+          <div>
+            <h2>🏆 通關英雄榜</h2>
+            <p class="card-sub">排序規則：總趟數最少優先 → 嘗試／重來次數最少優先 → 通關時間較早優先（每位同學各模式保留最佳成績）</p>
+          </div>
+          <div class="board-status-wrap">
+            <span class="sync-pill" id="syncModeBadge">💻 單機模式</span>
+            <button type="button" class="btn btn-outline btn-sm" id="refreshBoardBtn">🔄 重新整理</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="exportCsvBtn">📥 匯出 CSV</button>
+          </div>
+        </div>
+
+        <div class="board-filters">
+          <div class="filter-group">
+            <label for="boardModeFilter">模式篩選：</label>
+            <select id="boardModeFilter">
+              <option value="ALL">全部模式</option>
+              <option value="verify">📋 驗證版</option>
+              <option value="game">🎮 遊戲版</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="boardClassFilter">班級篩選：</label>
+            <select id="boardClassFilter">
+              <option value="ALL">全部班級</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="boardSearchInput">搜尋姓名：</label>
+            <input type="text" id="boardSearchInput" placeholder="輸入姓名或座號..." />
+          </div>
+          <div class="board-stats" id="boardStatsText">共 0 位通關英雄</div>
+        </div>
+
+        <div class="podium-grid hidden" id="podiumGrid"></div>
+
+        <div class="table-scroll">
+          <table class="board-table">
+            <thead>
+              <tr>
+                <th>名次</th>
+                <th>模式</th>
+                <th>班級</th>
+                <th>座號</th>
+                <th>姓名</th>
+                <th>總趟數</th>
+                <th>評級</th>
+                <th>嘗試次數</th>
+                <th>通關時間</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody">
+              <tr>
+                <td colspan="9" class="empty-cell">目前尚無通關紀錄，快成為第一位通關英雄吧！</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- =========================================================
+         分頁 3：題目情境與規則說明（不含任何提示與解法）
+         ========================================================= -->
+    <main class="tab-panel" id="panelRules">
+      <section class="card rules-card">
+        <h2>📖 情境與任務規則</h2>
+        <p class="story-box">
+          開學前夕，教務處收到兩箱新書。<strong>阿霞、小碧、安安、小明、阿權</strong>五位同學，要從「<strong>1 樓穿堂</strong>」利用無障礙電梯，將<strong>手推車</strong>及 <strong>A、B 兩箱新書</strong>全部運送到「<strong>3 樓圖書館</strong>」，且最後全員、推車與兩箱書都必須抵達 3 樓。
+        </p>
+
+        <div class="rules-scene-wrap">
+          <img src="assets/scene_full.jpg" alt="圖書館搬書大作戰情境插圖" class="rules-scene-img" />
+        </div>
+
+        <h3>👥 角色與貨物重量一覽</h3>
+        <div class="roster-grid">
+          <div class="roster-item">
+            <img src="assets/char_xia.jpg" alt="阿霞" />
+            <div class="roster-name">阿霞</div>
+            <div class="roster-weight">45 kg</div>
+          </div>
+          <div class="roster-item">
+            <img src="assets/char_bi.jpg" alt="小碧" />
+            <div class="roster-name">小碧</div>
+            <div class="roster-weight">50 kg</div>
+            <div class="roster-note">不可單獨搭乘</div>
+          </div>
+          <div class="roster-item">
+            <img src="assets/char_an.jpg" alt="安安" />
+            <div class="roster-name">安安</div>
+            <div class="roster-weight">55 kg</div>
+            <div class="roster-note">最多搭 2 次</div>
+          </div>
+          <div class="roster-item">
+            <img src="assets/char_ming.jpg" alt="小明" />
+            <div class="roster-name">小明</div>
+            <div class="roster-weight">75 kg</div>
+            <div class="roster-note">不可與阿權單獨同層</div>
+          </div>
+          <div class="roster-item">
+            <img src="assets/char_quan.jpg" alt="阿權" />
+            <div class="roster-name">阿權</div>
+            <div class="roster-weight">85 kg</div>
+            <div class="roster-note">不可與小明單獨同層</div>
+          </div>
+          <div class="roster-item cargo">
+            <img src="assets/item_cart.jpg" alt="手推車" />
+            <div class="roster-name">手推車</div>
+            <div class="roster-weight">10 kg</div>
+            <div class="roster-note">最多載 1 箱書</div>
+          </div>
+          <div class="roster-item cargo">
+            <img src="assets/item_boxA.jpg" alt="A箱" />
+            <div class="roster-name">A 書箱</div>
+            <div class="roster-weight">15 kg</div>
+            <div class="roster-note">須搭配推車</div>
+          </div>
+          <div class="roster-item cargo">
+            <img src="assets/item_boxB.jpg" alt="B箱" />
+            <div class="roster-name">B 書箱</div>
+            <div class="roster-weight">20 kg</div>
+            <div class="roster-note">須搭配推車</div>
+          </div>
+        </div>
+
+        <h3>⚠️ 六大搬運限制條件</h3>
+        <ol class="rules-list">
+          <li><strong>電梯總載重上限 120 kg</strong>：每次電梯移動，內有人員、推車與書箱總重量不能超過 120 kg。</li>
+          <li><strong>必須有人操作電梯</strong>：每次電梯移動，內部至少有 1 位同學操作，最多搭乘 2 人。</li>
+          <li><strong>推車與書箱規則</strong>：空手推車重 10 kg。搬運書箱必須使用推車（不可徒手抱書箱進電梯），且推車每次最多載 1 箱書（A 箱 15 kg 或 B 箱 20 kg，不能同時載兩箱）。</li>
+          <li><strong>安安體質限制</strong>：安安容易頭暈，整趟搬運任務中安安最多只能搭乘 2 次電梯。</li>
+          <li><strong>小碧安全顧慮</strong>：小碧不敢單獨搭電梯，搭乘時必須有另一位同學陪同。</li>
+          <li><strong>避免單獨爭執</strong>：每次電梯完成移動、乘客上下車後，若阿權與小明同時位於同一樓層（1 樓或 3 樓），則該樓層必須至少還有另一位同學陪伴。換句話說，阿權與小明不能在沒有其他同學陪同的情況下，單獨兩人留在同一樓層。</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>飛沙國中 數學邏輯探究｜圖書館搬書大作戰 雙模式互動系統</span>
+    </footer>
+  </div>
+
+  <!-- 通關慶祝與成績單匯出彈窗 -->
+  <div class="modal-backdrop hidden" id="victoryModal" role="dialog" aria-modal="true" aria-labelledby="victoryTitle">
+    <div class="modal-box">
+      <button type="button" class="modal-close" id="closeVictoryBtn" aria-label="關閉">✕</button>
+      <div class="victory-header">
+        <div class="victory-medal" id="victoryMedal">🏆</div>
+        <h2 id="victoryTitle">任務完成！全員與書箱安全抵達 3F！</h2>
+        <p class="victory-sub" id="victorySubtitle">太厲害了！你找到了最佳最少趟數解法！</p>
+      </div>
+
+      <div class="victory-summary-grid">
+        <div class="v-stat">
+          <span>挑戰者與模式</span>
+          <strong id="vStudentName">--</strong>
+        </div>
+        <div class="v-stat highlight">
+          <span>總趟數</span>
+          <strong id="vTotalTrips">-- 趟</strong>
+        </div>
+        <div class="v-stat">
+          <span>評定等級</span>
+          <strong id="vGradeText">--</strong>
+        </div>
+        <div class="v-stat">
+          <span>挑戰紀錄</span>
+          <strong id="vAttemptsText">第 1 次通關</strong>
+        </div>
+      </div>
+
+      <div class="victory-checklist">
+        <div class="check-item">✅ 載重全程 ≤ 120 kg</div>
+        <div class="check-item">✅ 安安搭乘 ≤ 2 次（本次 <span id="vAnCount">1</span> 次）</div>
+        <div class="check-item">✅ 小碧未曾單獨搭乘</div>
+        <div class="check-item">✅ 阿權與小明未曾單獨同層</div>
+        <div class="check-item">✅ 推車與書箱運載合規</div>
+        <div class="check-item" id="vSyncStatus">⏳ 正在登錄通關英雄榜...</div>
+      </div>
+
+      <div class="victory-actions">
+        <button type="button" class="btn btn-primary btn-lg" id="downloadCertBtn">
+          📥 下載過關成績單圖片 (PNG)
+        </button>
+        <button type="button" class="btn btn-outline" id="gotoBoardBtn">
+          🏆 前往通關英雄榜
+        </button>
+        <button type="button" class="btn btn-ghost" id="tryAgainBtn">
+          繼續挑戰
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彩帶煙火動畫畫布 -->
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
